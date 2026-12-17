@@ -113,6 +113,12 @@ function frame(n,parent=main){
  function rect(x,y,width,height,rx,fill,stroke='none',sw=1){return node('rect',{x,y,width,height,rx,fill,stroke,'stroke-width':sw})}
  if(n===27||n===28)all('path[stroke="#DDFCD3"]',svg).forEach(p=>p.style.strokeWidth='52px')
  if(n<26){
+ // SVG translations use viewBox units while HTML controls use screen pixels.
+ const fitEdges=()=>{
+  const width=d.getBoundingClientRect().width;
+  if(width)svg.style.setProperty('--edge',Math.max(0,(innerWidth-width)*960/width)+'px')
+ };
+ fitEdges();on(window,'resize',fitEdges);
  // Follow the viewport edges without scaling letters, covers or buttons.
  $('g[clip-path]',svg)?.removeAttribute('clip-path');
  const brand=group('navigation2'),labels=all('g[enable-background]',group('navigation4'));
