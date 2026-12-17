@@ -95,7 +95,11 @@ function frame(n,parent=main){
  if(!launch){d.className='board';s.dataset.page=n;s.append(d);parent.append(s);d.innerHTML=art[n]}
  const svg=d.firstElementChild;
  if(n!==26)all("image",svg).forEach(e=>e.setAttribute("preserveAspectRatio","none"));const group=name=>$('[data-name="'+name+'"]',svg);
- const hot=(x,y,w,h,name,fn,cl='')=>{let b=btn(d,name,fn,'hot '+cl);if(n<7&&(y<100||y>978))b.classList.add('navhit');b.removeAttribute('title');Object.assign(b.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});return b};
+ const dock=(el,right=false)=>el?.classList.add(right?"out-right":"out-left");
+ const hot=(x,y,w,h,name,fn,cl='')=>{let b=btn(d,name,fn,'hot '+cl);if(n<7&&(y<100||y>978))b.classList.add('navhit');if(n<26){
+   if(y<100&&(x<360||x>1600))dock(b,x>1600);
+   else if(n<7&&y>=100)dock(b,x>800)
+ }b.removeAttribute('title');Object.assign(b.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});return b};
  const play=(x,y,w,h,i,cl='orb')=>{let b=hot(x,y,w,h,title(i)+' 미리듣기',()=>listen(i),cl||'artwork');b.dataset.audio=i;return b};
  function node(tag,props,content){let a=document.createElementNS(NS,tag);for(let k in props)a.setAttribute(k,props[k]);if(content!=null)a.textContent=content;svg.append(a);return a}
  function text(x,y,str,size=22,color='#f5f3fd',max=Infinity,weight=400,anchor='start'){
@@ -109,6 +113,15 @@ function frame(n,parent=main){
  function rect(x,y,width,height,rx,fill,stroke='none',sw=1){return node('rect',{x,y,width,height,rx,fill,stroke,'stroke-width':sw})}
  if(n===27||n===28)all('path[stroke="#DDFCD3"]',svg).forEach(p=>p.style.strokeWidth='52px')
  if(n<26){
+ // Follow the viewport edges without scaling letters, covers or buttons.
+ $('g[clip-path]',svg)?.removeAttribute('clip-path');
+ const brand=group('navigation2'),labels=all('g[enable-background]',group('navigation4'));
+ dock(group('approved-wordmark1'));dock($('image',brand),true);
+ dock(labels[0]);dock(labels[1]);dock(labels[6],true);
+ if(n<7){
+   ['copy2','cta1','CTA-editable-text','Listening-shelf'].forEach((name,k)=>dock(group(name),k===3));
+   all('g[enable-background]',group('footer2')).forEach((el,k)=>dock(el,k>2))
+ }
  hot(66,15,287,84,'곡선 홈',()=>go('main'));const navLabels=all('g[enable-background]',group('navigation4')).slice(2,6);
  ;[['Editorial',700,130,'editorial/2'],['Genre Map',845,140,'map'],['My Routes',1007,137,'routes'],['About',1165,98,'about']].forEach(([l,x,w,p],k)=>emphasize(hot(x,26,w,70,l,()=>go(p)),navLabels[k]));
  emphasize(hot(1677,25,180,65,'앱에서 걷기',()=>window.open('app.html?v=1216c#launch','_blank','noopener'),'glass'),$('image',group('navigation2')),'lift')
@@ -174,7 +187,7 @@ function journey(){
  
  const dots=[[455,731,0],[993,495,2],[1377,334,3],[1748,298,4],[1476,136,4],[1058,635,-1]].map(([x,y,i])=>{
    let b=btn(passage,i<0?'선택한 곡 미리듣기':title(i),()=>{let t=watch[phase];if(i<0){b.dataset.audio=t.get();listen(t.get())}else{t.select(i);showSong(i)}},i<0?'hot disc-play':'hot orb');
-   b.removeAttribute('title');b.onpointerenter=b.onfocus=()=>{if(i<0)return;let t=watch[phase];hideHints();t.select(i);if(i===2&&phase===0){station.style.display='';aim=0;request();return}let tip=t.tip;tip.innerHTML='<b>'+title(i).toUpperCase()+' / 0'+(i+1)+'</b>'+track(i).artist;tip.hidden=false;let r=b.getBoundingClientRect(),p=t.d.getBoundingClientRect();tip.style.left=Math.min(78,(r.right-p.left)/p.width*100)+'%';tip.style.top=Math.max(10,(r.bottom-p.top)/p.height*100-1)+'%'};
+   b.removeAttribute('title');b.onpointerenter=b.onfocus=()=>{if(i<0)return;let t=watch[phase];hideHints();t.select(i);if(i===2&&phase===0){station.style.display='';aim=0;request();return}let tip=t.tip;tip.innerHTML='<b>'+title(i).toUpperCase()+' / 0'+(i+1)+'</b>'+track(i).artist;tip.hidden=false;let r=b.getBoundingClientRect(),p=t.d.getBoundingClientRect();tip.style.left=Math.max(0,Math.min(77,(r.right-p.left)/p.width*100))+'%';tip.style.top=Math.max(10,(r.bottom-p.top)/p.height*100-1)+'%'};
    b.onpointerleave=b.onblur=hideHints;
    $('.camera .board').append(b);
    return {x,y,i,b}

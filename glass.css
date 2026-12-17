@@ -76,3 +76,12 @@ output.show{display:block}
  .hoverNav{transition:opacity .14s}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Full-bleed LP plane. Keep its controls on the same coordinate system. */
+.index #passage .camera{grid-template-columns:100%;grid-template-rows:100%;place-items:unsafe center}
+.index #passage .board{width:max(100vw,177.77778vh);width:max(100vw,177.77778dvh);height:auto;max-height:none}
+.index section .board>svg{overflow:visible}
+.index section .board{--edge:max(0px,calc(50vw - 50cqw))}
+.index .out-left{translate:calc(-1 * var(--edge)) 0}
+.index .out-right{translate:var(--edge) 0}
+@media(max-aspect-ratio:1/1){.index #passage .board{width:100vw}}
